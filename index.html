@@ -31,12 +31,18 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: var(--color-bg);
+    background-color: #eef1f6;
+    background-image:
+      radial-gradient(900px circle at 10% -10%, rgba(37, 99, 235, .16), transparent 55%),
+      radial-gradient(800px circle at 108% 0%, rgba(20, 33, 61, .18), transparent 50%),
+      linear-gradient(155deg, #f7f9fc 0%, #e8edf6 45%, #d8e0ef 100%);
+    background-attachment: fixed, fixed, fixed;
     color: var(--color-text);
     font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", Roboto, sans-serif;
     font-size: 16px;
     line-height: 1.5;
     overflow-x: hidden;
+    min-height: 100vh;
   }
   [hidden] { display: none !important; }
   button { font-family: inherit; }
