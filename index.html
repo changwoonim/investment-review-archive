@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>투자 검토 기록 보관함</title>
+<style>
+  /* ===== 디자인 토큰 ===== */
+  :root {
+    --color-navy: #14213d;
+    --color-navy-dark: #0d1626;
+    --color-bg: #eef1f6;
+    --color-card: #ffffff;
+    --color-border: #d7dce4;
+    --color-text: #1a2233;
+    --color-text-muted: #5b6472;
+    --color-invest: #15803d;
+    --color-invest-bg: #dcfce7;
+    --color-hold: #b45309;
+    --color-hold-bg: #fef3c7;
+    --color-pass: #4b5563;
+    --color-pass-bg: #f3f4f6;
+    --color-danger: #b91c1c;
+    --color-danger-bg: #fee2e2;
+    --color-focus: #2563eb;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  }
+
+  /* ===== 리셋 및 기본 ===== */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  [hidden] { display: none !important; }
+  button { font-family: inherit; }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  img, svg { max-width: 100%; }
+
+  .page-container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px 16px 48px;
+  }
+  @media (min-width: 900px) {
+    .page-container { max-width: 1000px; padding: 24px 24px 56px; }
+  }
+
+  /* ===== 공통 카드/버튼 ===== */
+  .card {
+    background: var(--color-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 1.6rem; color: var(--color-navy); margin: 8px 0 4px; }
+  h2 { font-size: 1.1rem; color: var(--color-navy); margin: 0 0 14px; }
+  .page-desc { color: var(--color-text-muted); margin: 0 0 20px; }
+
+  .btn {
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: #fff;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 10px 16px;
+    cursor: pointer;
+  }
+  .btn:hover { background: #f5f6f8; }
+  .btn-primary {
+    background: var(--color-navy);
+    border-color: var(--color-navy);
+    color: #fff;
+    font-size: 1.1rem;
+    min-height: 52px;
+  }
+  .btn-primary:hover { background: var(--color-navy-dark); }
+  .btn-secondary {
+    background: #fff;
+    border-color: var(--color-navy);
+    color: var(--color-navy);
+  }
+  .btn-danger {
+    background: #fff;
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+  .btn-danger-solid {
+    background: var(--color-danger);
+    border-color: var(--color-danger);
+    color: #fff;
+  }
+  .btn-block { width: 100%; }
+
+  /* 선택형 버튼(자산구분/결론/태그/필터) 공통 */
+  .btn-select {
+    min-height: 48px;
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 10px 14px;
+    cursor: pointer;
+  }
+  .btn-select[aria-pressed="true"] {
+    border-color: var(--color-navy);
+    background: #eef1f8;
+    color: var(--color-navy-dark);
+  }
+  .btn-select[aria-pressed="true"]::before { content: "✓ "; }
+
+  .btn-select-sm {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+  }
+
+  /* 결론 버튼 색상 */
+  .decision-btn .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .decision-btn-invest .dot { background: var(--color-invest); }
+  .decision-btn-hold .dot { background: var(--color-hold); }
+  .decision-btn-pass .dot { background: var(--color-pass); }
+  .decision-btn-invest[aria-pressed="true"] { border-color: var(--color-invest); background: var(--color-invest-bg); }
+  .decision-btn-hold[aria-pressed="true"] { border-color: var(--color-hold); background: var(--color-hold-bg); }
+  .decision-btn-pass[aria-pressed="true"] { border-color: var(--color-pass); background: var(--color-pass-bg); }
+
+  /* 태그 버튼 */
+  .btn-tag {
+    min-height: 44px;
+    border: 2px solid var(--color-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--color-text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+  .btn-tag[aria-pressed="true"] {
+    border-color: var(--color-navy);
+    background: var(--color-navy);
+    color: #fff;
+  }
+  .btn-tag[aria-pressed="true"]::before { content: "✓ "; }
+
+  .btn-group-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-group-row > .btn-select { flex: 1 1 130px; }
+  .btn-group-row-3 > .btn-select { flex: 1 1 90px; }
+
+  /* ===== 폼 필드 공통 ===== */
+  .field-group { margin-bottom: 22px; }
+  .field-label-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .field-label { font-weight: 700; color: var(--color-navy-dark); }
+  .badge-required, .badge-optional {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .badge-required { background: var(--color-danger-bg); color: var(--color-danger); }
+  .badge-optional { background: #eef0f2; color: var(--color-text-muted); }
+
+  input[type="text"], input[type="date"], textarea {
+    width: 100%;
+    min-height: 48px;
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--color-text);
+    background: #fff;
+  }
+  textarea { min-height: unset; resize: vertical; }
+  #memo { height: 4.5em; }
+
+  .field-error {
+    color: var(--color-danger);
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  .field-group.has-error input,
+  .field-group.has-error .btn-group-row .btn-select,
+  .field-group.has-error .btn-group-row-3 .btn-select {
+    border-color: var(--color-danger);
+  }
+
+  #companyHistoryHint {
+    display: block;
+    margin-top: 8px;
+    background: #eef1f8;
+    border: 1px solid var(--color-navy);
+    color: var(--color-navy-dark);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    min-height: 40px;
+  }
+
+  #editModeBanner {
+    background: var(--color-navy);
+    color: #fff;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    font-weight: 700;
+  }
+
+  .form-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .form-actions .btn-primary { flex: 2 1 200px; }
+  .form-actions .btn-secondary { flex: 1 1 140px; }
+
+  /* ===== 상단 통계 ===== */
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 700px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat-card {
+    min-height: 76px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    padding: 12px;
+    text-align: left;
+  }
+  .stat-card[aria-pressed="true"] { border-color: var(--color-navy); background: #eef1f8; }
+  .stat-number { display: block; font-size: 1.6rem; font-weight: 800; color: var(--color-navy-dark); }
+  .stat-label { display: block; color: var(--color-text-muted); font-weight: 600; }
+
+  /* ===== 검색/필터 ===== */
+  .search-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .search-row input { flex: 1 1 auto; }
+  #clearSearchBtn { flex: 0 0 auto; min-width: 44px; }
+  .filter-block { margin-bottom: 18px; }
+  .filter-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+
+  /* ===== 내보내기/가져오기 ===== */
+  .io-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .io-hint { color: var(--color-text-muted); margin-top: 12px; margin-bottom: 0; }
+
+  dialog#importDialog {
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    max-width: 420px;
+    width: 90vw;
+  }
+  dialog#importDialog::backdrop { background: rgba(13, 22, 38, 0.55); }
+  #importDialog h2 { margin-top: 0; }
+  #importDialog .dialog-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .import-warning { color: var(--color-danger); font-size: 0.9rem; margin: 4px 0 0; }
+
+  /* ===== 기록 목록 ===== */
+  #emptyState { color: var(--color-text-muted); text-align: center; padding: 24px 0; }
+  .record-list { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 900px) {
+    .record-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  }
+  .record-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-left: 6px solid var(--color-border);
+    padding: 16px;
+  }
+  .record-card.decision-invest { border-left-color: var(--color-invest); }
+  .record-card.decision-hold { border-left-color: var(--color-hold); }
+  .record-card.decision-pass { border-left-color: var(--color-pass); }
+
+  .record-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .record-company { margin: 0; font-size: 1.15rem; color: var(--color-navy-dark); word-break: break-word; }
+  .decision-badge { flex: 0 0 auto; font-weight: 800; padding: 4px 10px; border-radius: 999px; font-size: 0.9rem; }
+  .decision-badge.decision-invest { background: var(--color-invest-bg); color: var(--color-invest); }
+  .decision-badge.decision-hold { background: var(--color-hold-bg); color: var(--color-hold); }
+  .decision-badge.decision-pass { background: var(--color-pass-bg); color: var(--color-pass); }
+
+  .record-meta { color: var(--color-text-muted); font-weight: 600; margin: 6px 0 10px; }
+  .record-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .record-tag-pill {
+    background: #eef0f2;
+    color: var(--color-text);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .record-line { margin-bottom: 10px; }
+  .record-line-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--color-text-muted); margin-bottom: 2px; }
+  .record-line p { margin: 0; white-space: pre-wrap; word-break: break-word; }
+
+  .record-footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--color-border);
+  }
+  .record-timestamp { color: var(--color-text-muted); font-size: 0.85rem; }
+  .record-actions { display: flex; gap: 8px; }
+  .record-actions .btn { min-height: 40px; padding: 6px 14px; }
+
+  /* ===== 토스트 ===== */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    background: var(--color-navy-dark);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    max-width: 90vw;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  #toast.toast-error { background: var(--color-danger); }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 저장/오류 안내 (스크린리더용 라이브 영역) -->
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="page-container">
+
+  <!-- 1. 페이지 제목과 설명 -->
+  <header>
+    <h1>투자 검토 기록 보관함</h1>
+    <p class="page-desc">회사명 입력과 버튼 선택만으로 투자 검토 기록을 30초 안에 저장하세요.</p>
+  </header>
+
+  <!-- 2. 상단 통계 -->
+  <section class="card" aria-label="통계">
+    <h2>통계</h2>
+    <div class="stats-grid" role="group" aria-label="결론별 통계 (클릭 시 목록 필터 적용)">
+      <button type="button" class="stat-card" id="statCardAll" data-filter="" aria-pressed="true">
+        <span class="stat-number" id="statCountAll">0</span>
+        <span class="stat-label">총 건수</span>
+      </button>
+      <button type="button" class="stat-card" id="statCardInvest" data-filter="투자" aria-pressed="false">
+        <span class="stat-number" id="statCountInvest">0</span>
+        <span class="stat-label">투자</span>
+      </button>
+      <button type="button" class="stat-card" id="statCardHold" data-filter="보류" aria-pressed="false">
+        <span class="stat-number" id="statCountHold">0</span>
+        <span class="stat-label">보류</span>
+      </button>
+      <button type="button" class="stat-card" id="statCardPass" data-filter="패스" aria-pressed="false">
+        <span class="stat-number" id="statCountPass">0</span>
+        <span class="stat-label">패스</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. 투자 검토 입력 폼 -->
+  <section class="card" id="formSection" aria-label="투자 검토 입력">
+    <h2 id="formHeading">새 기록 입력</h2>
+    <div id="editModeBanner" hidden>수정 중: <span id="editModeCompanyName"></span></div>
+
+    <!-- 4-1. 회사 또는 종목명 -->
+    <div class="field-group" id="companyNameGroup">
+      <div class="field-label-row">
+        <label class="field-label" for="companyName">회사 또는 종목명</label>
+        <span class="badge-required">필수</span>
+      </div>
+      <input type="text" id="companyName" placeholder="회사명 또는 종목명을 입력하세요" autocomplete="off">
+      <p class="field-error" id="companyNameError" role="alert" hidden></p>
+      <button type="button" id="companyHistoryHint" hidden></button>
+    </div>
+
+    <!-- 4-2. 자산 구분 -->
+    <div class="field-group" id="assetTypeGroup">
+      <div class="field-label-row">
+        <span class="field-label" id="assetTypeLabel">자산 구분</span>
+        <span class="badge-required">필수</span>
+      </div>
+      <div class="btn-group-row" role="group" aria-labelledby="assetTypeLabel" id="assetTypeButtonsContainer">
+        <button type="button" class="btn-select" data-value="스타트업" aria-pressed="false">스타트업</button>
+        <button type="button" class="btn-select" data-value="코스피" aria-pressed="false">코스피</button>
+        <button type="button" class="btn-select" data-value="코스닥" aria-pressed="false">코스닥</button>
+        <button type="button" class="btn-select" data-value="해외주식" aria-pressed="false">해외주식</button>
+        <button type="button" class="btn-select" data-value="부동산" aria-pressed="false">부동산</button>
+      </div>
+      <p class="field-error" id="assetTypeError" role="alert" hidden></p>
+    </div>
+
+    <!-- 4-3. 검토일 -->
+    <div class="field-group" id="reviewDateGroup">
+      <div class="field-label-row">
+        <label class="field-label" for="reviewDate">검토일</label>
+        <span class="badge-required">필수</span>
+      </div>
+      <input type="date" id="reviewDate">
+      <p class="field-error" id="reviewDateError" role="alert" hidden></p>
+    </div>
+
+    <!-- 4-4. 결론 -->
+    <div class="field-group" id="decisionGroup">
+      <div class="field-label-row">
+        <span class="field-label" id="decisionLabel">결론</span>
+        <span class="badge-required">필수</span>
+      </div>
+      <div class="btn-group-row-3" style="display:flex;flex-wrap:wrap;gap:10px;" role="group" aria-labelledby="decisionLabel" id="decisionButtonsContainer">
+        <button type="button" class="btn-select decision-btn decision-btn-invest" data-value="투자" aria-pressed="false"><span class="dot"></span>투자</button>
+        <button type="button" class="btn-select decision-btn decision-btn-hold" data-value="보류" aria-pressed="false"><span class="dot"></span>보류</button>
+        <button type="button" class="btn-select decision-btn decision-btn-pass" data-value="패스" aria-pressed="false"><span class="dot"></span>패스</button>
+      </div>
+      <p class="field-error" id="decisionError" role="alert" hidden></p>
+    </div>
+
+    <!-- 4-5. 판단 근거 태그 -->
+    <div class="field-group">
+      <div class="field-label-row">
+        <span class="field-label" id="tagsLabel">판단 근거 태그</span>
+        <span class="badge-optional">선택, 복수 선택 가능</span>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <p class="field-label" id="negativeTagsLabel" style="margin:0 0 8px;color:var(--color-danger);">부정 태그</p>
+        <div class="btn-group-row" role="group" aria-labelledby="negativeTagsLabel" id="negativeTagsContainer">
+          <button type="button" class="btn-tag" data-tag="비싸다" aria-pressed="false">비싸다</button>
+          <button type="button" class="btn-tag" data-tag="경영진·지배구조" aria-pressed="false">경영진·지배구조</button>
+          <button type="button" class="btn-tag" data-tag="시장성 의문" aria-pressed="false">시장성 의문</button>
+          <button type="button" class="btn-tag" data-tag="사업모델 모호" aria-pressed="false">사업모델 모호</button>
+          <button type="button" class="btn-tag" data-tag="재무 리스크" aria-pressed="false">재무 리스크</button>
+          <button type="button" class="btn-tag" data-tag="모르는 분야" aria-pressed="false">모르는 분야</button>
+          <button type="button" class="btn-tag" data-tag="관심 없는 분야" aria-pressed="false">관심 없는 분야</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <p class="field-label" id="positiveTagsLabel" style="margin:0 0 8px;color:var(--color-invest);">긍정 태그</p>
+        <div class="btn-group-row" role="group" aria-labelledby="positiveTagsLabel" id="positiveTagsContainer">
+          <button type="button" class="btn-tag" data-tag="저평가" aria-pressed="false">저평가</button>
+          <button type="button" class="btn-tag" data-tag="사업모델 확신" aria-pressed="false">사업모델 확신</button>
+          <button type="button" class="btn-tag" data-tag="경영진 신뢰" aria-pressed="false">경영진 신뢰</button>
+          <button type="button" class="btn-tag" data-tag="성장성·전환 스토리" aria-pressed="false">성장성·전환 스토리</button>
+        </div>
+      </div>
+
+      <div>
+        <p class="field-label" id="commonTagsLabel" style="margin:0 0 8px;">공통 태그</p>
+        <div class="btn-group-row" role="group" aria-labelledby="commonTagsLabel" id="commonTagsContainer">
+          <button type="button" class="btn-tag" data-tag="기타" aria-pressed="false">기타</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-6. 메모 -->
+    <div class="field-group">
+      <div class="field-label-row">
+        <label class="field-label" for="memo">메모</label>
+        <span class="badge-optional">선택</span>
+      </div>
+      <textarea id="memo" placeholder="메모를 입력하세요 (줄바꿈은 Enter로 가능)"></textarea>
+    </div>
+
+    <!-- 4-7. 재검토 조건 -->
+    <div class="field-group">
+      <div class="field-label-row">
+        <label class="field-label" for="revisitCondition">재검토 조건</label>
+        <span class="badge-optional">선택</span>
+      </div>
+      <input type="text" id="revisitCondition" placeholder="예: 매출 100억 달성 시 / 주가 20% 추가 하락 시 / 신규 계약 확인 후" autocomplete="off">
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-primary" id="saveBtn">저장</button>
+      <button type="button" class="btn btn-secondary" id="cancelEditBtn" hidden>수정 취소</button>
+    </div>
+  </section>
+
+  <!-- 4. 검색 및 필터 -->
+  <section class="card" aria-label="검색 및 필터">
+    <h2>검색 및 필터</h2>
+
+    <div class="filter-block">
+      <label class="field-label" for="searchInput" style="display:block;margin-bottom:8px;">회사명 검색</label>
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="회사명으로 검색" autocomplete="off">
+        <button type="button" class="btn" id="clearSearchBtn" aria-label="검색어 지우기" hidden>지우기</button>
+      </div>
+    </div>
+
+    <div class="filter-block">
+      <span class="field-label" id="assetFilterLabel" style="display:block;margin-bottom:8px;">자산 구분 필터</span>
+      <div class="btn-group-row" role="group" aria-labelledby="assetFilterLabel" id="assetFilterButtonsContainer">
+        <button type="button" class="btn-select btn-select-sm" data-value="ALL" aria-pressed="true">전체</button>
+        <button type="button" class="btn-select btn-select-sm" data-value="스타트업" aria-pressed="false">스타트업</button>
+        <button type="button" class="btn-select btn-select-sm" data-value="코스피" aria-pressed="false">코스피</button>
+        <button type="button" class="btn-select btn-select-sm" data-value="코스닥" aria-pressed="false">코스닥</button>
+        <button type="button" class="btn-select btn-select-sm" data-value="해외주식" aria-pressed="false">해외주식</button>
+        <button type="button" class="btn-select btn-select-sm" data-value="부동산" aria-pressed="false">부동산</button>
+      </div>
+    </div>
+
+    <div class="filter-block">
+      <button type="button" class="btn-select btn-select-sm" id="revisitToggleBtn" aria-pressed="false">재검토 조건 있는 항목만 보기</button>
+    </div>
+
+    <div class="filter-actions">
+      <button type="button" class="btn btn-secondary" id="resetFiltersBtn">필터 초기화</button>
+    </div>
+  </section>
+
+  <!-- 5. JSON 내보내기와 가져오기 -->
+  <section class="card" aria-label="데이터 내보내기 및 가져오기">
+    <h2>데이터 백업</h2>
+    <div class="io-actions">
+      <button type="button" class="btn btn-secondary" id="exportBtn">JSON 내보내기</button>
+      <button type="button" class="btn btn-secondary" id="importBtn">JSON 가져오기</button>
+      <input type="file" id="importFileInput" accept="application/json,.json" class="visually-hidden">
+    </div>
+    <p class="io-hint">PC와 폰의 기록을 합치려면: 한쪽에서 내보내기 → 다른 쪽에서 가져오기(합치기)</p>
+  </section>
+
+  <!-- 가져오기 방식 선택 다이얼로그 -->
+  <dialog id="importDialog" aria-label="가져오기 방식 선택">
+    <h2>JSON 가져오기</h2>
+    <p id="importSummary"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-primary" id="mergeImportBtn">기존 데이터에 합치기</button>
+      <div>
+        <button type="button" class="btn btn-danger-solid btn-block" id="replaceImportBtn">기존 데이터를 모두 교체하기</button>
+        <p class="import-warning">교체를 선택하면 기존에 저장된 모든 기록이 삭제되고 가져온 데이터로 바뀝니다.</p>
+      </div>
+      <button type="button" class="btn" id="cancelImportBtn">취소</button>
+    </div>
+  </dialog>
+
+  <!-- 6. 기록 목록 -->
+  <section class="card" aria-label="기록 목록">
+    <h2>기록 목록</h2>
+    <p id="emptyState" hidden></p>
+    <div class="record-list" id="recordList"></div>
+  </section>
+
+</div>
+
+<script>
+'use strict';
+
+/* ===== 1. 상수 ===== */
+const STORAGE_KEY = 'investmentReviewArchive';
+const DATA_VERSION = 1;
+const ASSET_TYPES = ['스타트업', '코스피', '코스닥', '해외주식', '부동산'];
+const DECISIONS = ['투자', '보류', '패스'];
+const NEGATIVE_TAGS = ['비싸다', '경영진·지배구조', '시장성 의문', '사업모델 모호', '재무 리스크', '모르는 분야', '관심 없는 분야'];
+const POSITIVE_TAGS = ['저평가', '사업모델 확신', '경영진 신뢰', '성장성·전환 스토리'];
+const COMMON_TAGS = ['기타'];
+const ALL_TAGS = NEGATIVE_TAGS.concat(POSITIVE_TAGS, COMMON_TAGS);
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/* ===== 2. 상태 ===== */
+const state = {
+  records: [],
+  editingId: null,
+  filters: { decision: null, search: '', assetType: 'ALL', revisitOnly: false }
+};
+// 폼 버튼(자산구분/결론/태그) 선택 상태 — 입력창 값과 별개로 관리
+const formSelection = { assetType: null, decision: null, tags: new Set() };
+let pendingImport = null; // { validated: [], skipped: number }
+let toastTimer = null;
+
+/* ===== DOM 참조 ===== */
+const toastEl = document.getElementById('toast');
+const companyNameInput = document.getElementById('companyName');
+const companyNameError = document.getElementById('companyNameError');
+const companyHistoryHint = document.getElementById('companyHistoryHint');
+const assetTypeError = document.getElementById('assetTypeError');
+const assetTypeButtons = Array.from(document.querySelectorAll('#assetTypeButtonsContainer .btn-select'));
+const reviewDateInput = document.getElementById('reviewDate');
+const reviewDateError = document.getElementById('reviewDateError');
+const decisionError = document.getElementById('decisionError');
+const decisionButtons = Array.from(document.querySelectorAll('#decisionButtonsContainer .btn-select'));
+const tagButtons = Array.from(document.querySelectorAll('.btn-tag'));
+const memoInput = document.getElementById('memo');
+const revisitConditionInput = document.getElementById('revisitCondition');
+const saveBtn = document.getElementById('saveBtn');
+const cancelEditBtn = document.getElementById('cancelEditBtn');
+const editModeBanner = document.getElementById('editModeBanner');
+const editModeCompanyName = document.getElementById('editModeCompanyName');
+const formSection = document.getElementById('formSection');
+
+const statCards = Array.from(document.querySelectorAll('.stat-card'));
+const statCountAll = document.getElementById('statCountAll');
+const statCountInvest = document.getElementById('statCountInvest');
+const statCountHold = document.getElementById('statCountHold');
+const statCountPass = document.getElementById('statCountPass');
+
+const searchInput = document.getElementById('searchInput');
+const clearSearchBtn = document.getElementById('clearSearchBtn');
+const assetFilterButtons = Array.from(document.querySelectorAll('#assetFilterButtonsContainer .btn-select'));
+const revisitToggleBtn = document.getElementById('revisitToggleBtn');
+const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+const exportBtn = document.getElementById('exportBtn');
+const importBtn = document.getElementById('importBtn');
+const importFileInput = document.getElementById('importFileInput');
+const importDialog = document.getElementById('importDialog');
+const importSummary = document.getElementById('importSummary');
+const mergeImportBtn = document.getElementById('mergeImportBtn');
+const replaceImportBtn = document.getElementById('replaceImportBtn');
+const cancelImportBtn = document.getElementById('cancelImportBtn');
+
+const emptyState = document.getElementById('emptyState');
+const recordList = document.getElementById('recordList');
+
+/* ===== 3. 저장소 계층 ===== */
+function generateId() {
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+    return window.crypto.randomUUID();
+  }
+  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+function nowISO() { return new Date().toISOString(); }
+
+function sortRecordsDesc(records) {
+  return records.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+}
+
+// 동일 id가 있으면 updatedAt이 더 최신인 쪽만 남긴다 (가져오기 합치기 및 손상 데이터 정리에 공용 사용)
+function dedupeKeepingNewest(records) {
+  const map = new Map();
+  for (const rec of records) {
+    const cur = map.get(rec.id);
+    if (!cur || new Date(rec.updatedAt) > new Date(cur.updatedAt)) {
+      map.set(rec.id, rec);
+    }
+  }
+  return Array.from(map.values());
+}
+
+// 원시 레코드 배열을 검증하여 유효한 것만 남기고, 부족한 필드는 안전한 값으로 보정한다
+function sanitizeRecords(rawArray) {
+  const result = [];
+  let skipped = 0;
+  for (const raw of rawArray) {
+    if (!raw || typeof raw !== 'object') { skipped++; continue; }
+    const companyName = typeof raw.companyName === 'string' ? raw.companyName.trim() : '';
+    const assetType = raw.assetType;
+    const reviewDate = raw.reviewDate;
+    const decision = raw.decision;
+    if (!companyName || !ASSET_TYPES.includes(assetType) || !DATE_RE.test(reviewDate) || !DECISIONS.includes(decision)) {
+      skipped++; continue;
+    }
+    const tags = Array.isArray(raw.tags) ? raw.tags.filter(t => ALL_TAGS.includes(t)) : [];
+    const memo = typeof raw.memo === 'string' ? raw.memo : '';
+    const revisitCondition = typeof raw.revisitCondition === 'string' ? raw.revisitCondition : '';
+    const id = (typeof raw.id === 'string' && raw.id) ? raw.id : generateId();
+    const createdAt = (typeof raw.createdAt === 'string' && !isNaN(Date.parse(raw.createdAt))) ? raw.createdAt : nowISO();
+    const updatedAt = (typeof raw.updatedAt === 'string' && !isNaN(Date.parse(raw.updatedAt))) ? raw.updatedAt : createdAt;
+    result.push({ id, companyName, assetType, reviewDate, decision, tags, memo, revisitCondition, createdAt, updatedAt });
+  }
+  return { records: sortRecordsDesc(dedupeKeepingNewest(result)), skipped };
+}
+
+// localStorage에서 데이터를 불러온다. 손상된 데이터는 덮어쓰지 않고 안전하게 처리한다.
+function loadData() {
+  let raw;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch (e) {
+    showToast('저장 공간에 접근할 수 없습니다.', true);
+    return [];
+  }
+  if (!raw) return [];
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    showToast('저장된 데이터를 읽지 못했습니다. 기존 데이터는 보존됩니다.', true);
+    return [];
+  }
+  if (!parsed || !Array.isArray(parsed.records)) {
+    showToast('저장된 데이터 형식이 올바르지 않습니다. 기존 데이터는 보존됩니다.', true);
+    return [];
+  }
+  const { records, skipped } = sanitizeRecords(parsed.records);
+  if (skipped > 0) {
+    showToast(skipped + '건은 형식 오류로 제외되었습니다.', true);
+  }
+  return records;
+}
+
+// 실제 데이터가 변경될 때만 호출된다 (저장/수정/삭제/가져오기 5개 지점)
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: DATA_VERSION, records: state.records }));
+  } catch (e) {
+    showToast('로컬 저장 중 문제가 발생했습니다.', true);
+  }
+}
+
+/* ===== 4. 파생 데이터 ===== */
+function computeStats() {
+  const stats = { total: 0, 투자: 0, 보류: 0, 패스: 0 };
+  for (const r of state.records) {
+    stats.total++;
+    stats[r.decision]++;
+  }
+  return stats;
+}
+
+function computeFilteredRecords() {
+  const f = state.filters;
+  const searchKey = f.search.trim().toLowerCase();
+  return state.records.filter(r => {
+    if (f.decision && r.decision !== f.decision) return false;
+    if (f.assetType !== 'ALL' && r.assetType !== f.assetType) return false;
+    if (f.revisitOnly && !r.revisitCondition.trim()) return false;
+    if (searchKey && !r.companyName.toLowerCase().includes(searchKey)) return false;
+    return true;
+  });
+}
+
+function decisionKey(decision) {
+  if (decision === '투자') return 'invest';
+  if (decision === '보류') return 'hold';
+  return 'pass';
+}
+
+function formatDateTime(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+/* ===== 5. 렌더링 ===== */
+function showToast(message, isError) {
+  toastEl.textContent = message;
+  toastEl.classList.toggle('toast-error', !!isError);
+  toastEl.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2600);
+}
+
+function renderStats() {
+  const stats = computeStats();
+  statCountAll.textContent = stats.total;
+  statCountInvest.textContent = stats.투자;
+  statCountHold.textContent = stats.보류;
+  statCountPass.textContent = stats.패스;
+  statCards.forEach(btn => {
+    const val = btn.dataset.filter;
+    const active = (val === '' && !state.filters.decision) || (val !== '' && val === state.filters.decision);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+// 기록 카드는 전부 DOM API(createElement/textContent)로만 구성하여 XSS를 원천 차단한다
+function createRecordCard(record) {
+  const key = decisionKey(record.decision);
+  const card = document.createElement('article');
+  card.className = 'record-card decision-' + key;
+  card.dataset.id = record.id;
+
+  const header = document.createElement('div');
+  header.className = 'record-card-header';
+
+  const title = document.createElement('h3');
+  title.className = 'record-company';
+  title.textContent = record.companyName;
+  header.appendChild(title);
+
+  const badge = document.createElement('span');
+  badge.className = 'decision-badge decision-' + key;
+  badge.textContent = record.decision;
+  header.appendChild(badge);
+
+  card.appendChild(header);
+
+  const meta = document.createElement('div');
+  meta.className = 'record-meta';
+  meta.textContent = record.assetType + ' · ' + record.reviewDate;
+  card.appendChild(meta);
+
+  if (record.tags.length) {
+    const tagWrap = document.createElement('div');
+    tagWrap.className = 'record-tags';
+    record.tags.forEach(t => {
+      const pill = document.createElement('span');
+      pill.className = 'record-tag-pill';
+      pill.textContent = t;
+      tagWrap.appendChild(pill);
+    });
+    card.appendChild(tagWrap);
+  }
+
+  if (record.memo.trim()) {
+    const memoWrap = document.createElement('div');
+    memoWrap.className = 'record-line';
+    const label = document.createElement('span');
+    label.className = 'record-line-label';
+    label.textContent = '메모';
+    const p = document.createElement('p');
+    p.textContent = record.memo;
+    memoWrap.appendChild(label);
+    memoWrap.appendChild(p);
+    card.appendChild(memoWrap);
+  }
+
+  if (record.revisitCondition.trim()) {
+    const revisitWrap = document.createElement('div');
+    revisitWrap.className = 'record-line';
+    const label = document.createElement('span');
+    label.className = 'record-line-label';
+    label.textContent = '재검토 조건';
+    const p = document.createElement('p');
+    p.textContent = record.revisitCondition;
+    revisitWrap.appendChild(label);
+    revisitWrap.appendChild(p);
+    card.appendChild(revisitWrap);
+  }
+
+  const footer = document.createElement('div');
+  footer.className = 'record-footer';
+
+  const timestamp = document.createElement('span');
+  timestamp.className = 'record-timestamp';
+  const isEdited = record.updatedAt !== record.createdAt;
+  timestamp.textContent = (isEdited ? '수정: ' : '저장: ') + formatDateTime(isEdited ? record.updatedAt : record.createdAt);
+  footer.appendChild(timestamp);
+
+  const actions = document.createElement('div');
+  actions.className = 'record-actions';
+
+  const editBtn = document.createElement('button');
+  editBtn.type = 'button';
+  editBtn.className = 'btn btn-secondary';
+  editBtn.textContent = '수정';
+  editBtn.dataset.action = 'edit';
+  editBtn.dataset.id = record.id;
+  actions.appendChild(editBtn);
+
+  const deleteBtn = document.createElement('button');
+  deleteBtn.type = 'button';
+  deleteBtn.className = 'btn btn-danger';
+  deleteBtn.textContent = '삭제';
+  deleteBtn.dataset.action = 'delete';
+  deleteBtn.dataset.id = record.id;
+  actions.appendChild(deleteBtn);
+
+  footer.appendChild(actions);
+  card.appendChild(footer);
+
+  return card;
+}
+
+function renderList() {
+  const filtered = computeFilteredRecords();
+
+  if (state.records.length === 0) {
+    emptyState.textContent = '아직 저장된 투자 검토 기록이 없습니다.';
+    emptyState.hidden = false;
+    recordList.replaceChildren();
+    return;
+  }
+  if (filtered.length === 0) {
+    emptyState.textContent = '조건에 맞는 투자 검토 기록이 없습니다.';
+    emptyState.hidden = false;
+    recordList.replaceChildren();
+    return;
+  }
+  emptyState.hidden = true;
+  const fragment = document.createDocumentFragment();
+  filtered.forEach(r => fragment.appendChild(createRecordCard(r)));
+  recordList.replaceChildren(fragment);
+}
+
+/* ===== 동일 회사 이력 힌트 ===== */
+function getCompanyHistory(name) {
+  const key = name.trim().toLowerCase();
+  if (!key) return null;
+  const matches = state.records.filter(r => r.id !== state.editingId && r.companyName.trim().toLowerCase() === key);
+  if (!matches.length) return null;
+  const latest = matches.reduce((a, b) => {
+    if (a.reviewDate !== b.reviewDate) return a.reviewDate > b.reviewDate ? a : b;
+    return new Date(a.createdAt) > new Date(b.createdAt) ? a : b;
+  });
+  return { count: matches.length, decision: latest.decision, date: latest.reviewDate };
+}
+
+function updateHistoryHint() {
+  const info = getCompanyHistory(companyNameInput.value);
+  if (!info) {
+    companyHistoryHint.hidden = true;
+    companyHistoryHint.textContent = '';
+    return;
+  }
+  companyHistoryHint.textContent = '이전 검토 ' + info.count + '회 · 마지막 결론: ' + info.decision + ' (' + info.date + ')';
+  companyHistoryHint.hidden = false;
+}
+
+/* ===== 6. 폼 헬퍼 ===== */
+function syncAssetTypeButtons() {
+  assetTypeButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.value === formSelection.assetType)));
+}
+function syncDecisionButtons() {
+  decisionButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.value === formSelection.decision)));
+}
+function syncTagButtons() {
+  tagButtons.forEach(btn => btn.setAttribute('aria-pressed', String(formSelection.tags.has(btn.dataset.tag))));
+}
+
+function setAssetTypeSelection(value) { formSelection.assetType = value; syncAssetTypeButtons(); }
+function setDecisionSelection(value) { formSelection.decision = value; syncDecisionButtons(); }
+function setTagSelections(tags) { formSelection.tags = new Set(tags); syncTagButtons(); }
+
+function showFieldError(groupEl, errorEl, message) {
+  groupEl.classList.add('has-error');
+  errorEl.textContent = message;
+  errorEl.hidden = false;
+}
+function clearFieldError(groupEl, errorEl) {
+  groupEl.classList.remove('has-error');
+  errorEl.hidden = true;
+  errorEl.textContent = '';
+}
+function clearAllFieldErrors() {
+  clearFieldError(document.getElementById('companyNameGroup'), companyNameError);
+  clearFieldError(document.getElementById('assetTypeGroup'), assetTypeError);
+  clearFieldError(document.getElementById('reviewDateGroup'), reviewDateError);
+  clearFieldError(document.getElementById('decisionGroup'), decisionError);
+}
+
+function resetForm() {
+  companyNameInput.value = '';
+  setAssetTypeSelection(null);
+  reviewDateInput.value = todayStr();
+  setDecisionSelection(null);
+  setTagSelections([]);
+  memoInput.value = '';
+  revisitConditionInput.value = '';
+  clearAllFieldErrors();
+  updateHistoryHint();
+}
+
+function fillFormForEdit(record) {
+  companyNameInput.value = record.companyName;
+  setAssetTypeSelection(record.assetType);
+  reviewDateInput.value = record.reviewDate;
+  setDecisionSelection(record.decision);
+  setTagSelections(record.tags);
+  memoInput.value = record.memo;
+  revisitConditionInput.value = record.revisitCondition;
+  clearAllFieldErrors();
+  updateHistoryHint();
+}
+
+function readFormValues() {
+  return {
+    companyName: companyNameInput.value.trim(),
+    assetType: formSelection.assetType,
+    reviewDate: reviewDateInput.value,
+    decision: formSelection.decision,
+    tags: Array.from(formSelection.tags),
+    memo: memoInput.value.trim(),
+    revisitCondition: revisitConditionInput.value.trim()
+  };
+}
+
+function validateForm(values) {
+  clearAllFieldErrors();
+  let valid = true;
+  let firstInvalidEl = null;
+  if (!values.companyName) {
+    showFieldError(document.getElementById('companyNameGroup'), companyNameError, '회사 또는 종목명을 입력해주세요.');
+    firstInvalidEl = firstInvalidEl || companyNameInput;
+    valid = false;
+  }
+  if (!values.assetType) {
+    showFieldError(document.getElementById('assetTypeGroup'), assetTypeError, '자산 구분을 선택해주세요.');
+    firstInvalidEl = firstInvalidEl || assetTypeButtons[0];
+    valid = false;
+  }
+  if (!values.reviewDate) {
+    showFieldError(document.getElementById('reviewDateGroup'), reviewDateError, '검토일을 선택해주세요.');
+    firstInvalidEl = firstInvalidEl || reviewDateInput;
+    valid = false;
+  }
+  if (!values.decision) {
+    showFieldError(document.getElementById('decisionGroup'), decisionError, '결론을 선택해주세요.');
+    firstInvalidEl = firstInvalidEl || decisionButtons[0];
+    valid = false;
+  }
+  if (!valid && firstInvalidEl) firstInvalidEl.focus();
+  return valid;
+}
+
+/* ===== 수정 모드 ===== */
+function enterEditMode(record) {
+  state.editingId = record.id;
+  fillFormForEdit(record);
+  editModeCompanyName.textContent = record.companyName;
+  editModeBanner.hidden = false;
+  saveBtn.textContent = '수정 저장';
+  cancelEditBtn.hidden = false;
+  formSection.scrollIntoView({ block: 'start' });
+  companyNameInput.focus();
+}
+
+function exitEditMode() {
+  state.editingId = null;
+  editModeBanner.hidden = true;
+  saveBtn.textContent = '저장';
+  cancelEditBtn.hidden = true;
+}
+
+/* ===== 저장 동작 ===== */
+function handleSave() {
+  const values = readFormValues();
+  if (!validateForm(values)) return;
+
+  const now = nowISO();
+  if (state.editingId) {
+    const idx = state.records.findIndex(r => r.id === state.editingId);
+    if (idx !== -1) {
+      const existing = state.records[idx];
+      state.records[idx] = Object.assign({}, existing, values, { id: existing.id, createdAt: existing.createdAt, updatedAt: now });
+    }
+    persist();
+    exitEditMode();
+    resetForm();
+    renderStats();
+    renderList();
+    showToast('수정 내용이 저장되었습니다.');
+  } else {
+    const record = Object.assign({ id: generateId(), createdAt: now, updatedAt: now }, values);
+    state.records.unshift(record);
+    persist();
+    resetForm();
+    renderStats();
+    renderList();
+    showToast('저장되었습니다.');
+  }
+  companyNameInput.focus();
+}
+
+/* ===== 삭제/수정 (목록 이벤트 위임) ===== */
+function handleListClick(e) {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const action = btn.dataset.action;
+  const record = state.records.find(r => r.id === id);
+  if (!record) return;
+
+  if (action === 'edit') {
+    enterEditMode(record);
+  } else if (action === 'delete') {
+    const confirmed = window.confirm(record.companyName + ' 기록을 삭제하시겠습니까?');
+    if (!confirmed) return;
+    state.records = state.records.filter(r => r.id !== id);
+    if (state.editingId === id) {
+      exitEditMode();
+      resetForm();
+    }
+    persist();
+    renderStats();
+    renderList();
+    showToast('기록이 삭제되었습니다.');
+  }
+}
+
+/* ===== 필터 UI 동기화 ===== */
+function syncFilterControlsUI() {
+  searchInput.value = state.filters.search;
+  clearSearchBtn.hidden = !state.filters.search;
+  assetFilterButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.value === state.filters.assetType)));
+  revisitToggleBtn.setAttribute('aria-pressed', String(state.filters.revisitOnly));
+}
+
+/* ===== JSON 내보내기 ===== */
+function handleExport() {
+  const payload = { version: DATA_VERSION, exportedAt: nowISO(), records: state.records };
+  const json = JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'investment-review-backup-' + todayStr() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('JSON 파일로 내보냈습니다.');
+}
+
+/* ===== JSON 가져오기 ===== */
+function mergeRecords(existing, incoming) {
+  return sortRecordsDesc(dedupeKeepingNewest(existing.concat(incoming)));
+}
+
+function closeImportDialog() {
+  importDialog.close();
+}
+
+function handleImportFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let parsed;
+    try {
+      parsed = JSON.parse(String(reader.result));
+    } catch (err) {
+      showToast('유효한 JSON 파일이 아닙니다.', true);
+      importFileInput.value = '';
+      return;
+    }
+    if (!parsed || !Array.isArray(parsed.records)) {
+      showToast('records 배열을 찾을 수 없습니다.', true);
+      importFileInput.value = '';
+      return;
+    }
+    const { records: validated, skipped } = sanitizeRecords(parsed.records);
+    if (validated.length === 0) {
+      showToast('가져올 수 있는 유효한 기록이 없습니다.', true);
+      importFileInput.value = '';
+      return;
+    }
+    pendingImport = { validated, skipped };
+    importSummary.textContent = '가져올 수 있는 기록 ' + validated.length + '건' + (skipped > 0 ? ' (형식 오류 ' + skipped + '건 제외)' : '');
+    importDialog.showModal();
+  };
+  reader.onerror = () => {
+    showToast('파일을 읽는 중 오류가 발생했습니다.', true);
+    importFileInput.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+/* ===== 7. 초기화 및 이벤트 연결 ===== */
+function wireEventListeners() {
+  companyNameInput.addEventListener('input', () => {
+    clearFieldError(document.getElementById('companyNameGroup'), companyNameError);
+    updateHistoryHint();
+  });
+
+  companyHistoryHint.addEventListener('click', () => {
+    const name = companyNameInput.value.trim();
+    state.filters = { decision: null, search: name, assetType: 'ALL', revisitOnly: false };
+    syncFilterControlsUI();
+    renderStats();
+    renderList();
+  });
+
+  assetTypeButtons.forEach(btn => btn.addEventListener('click', () => {
+    setAssetTypeSelection(formSelection.assetType === btn.dataset.value ? null : btn.dataset.value);
+    clearFieldError(document.getElementById('assetTypeGroup'), assetTypeError);
+  }));
+
+  reviewDateInput.addEventListener('input', () => clearFieldError(document.getElementById('reviewDateGroup'), reviewDateError));
+
+  decisionButtons.forEach(btn => btn.addEventListener('click', () => {
+    setDecisionSelection(formSelection.decision === btn.dataset.value ? null : btn.dataset.value);
+    clearFieldError(document.getElementById('decisionGroup'), decisionError);
+  }));
+
+  tagButtons.forEach(btn => btn.addEventListener('click', () => {
+    const tag = btn.dataset.tag;
+    if (formSelection.tags.has(tag)) formSelection.tags.delete(tag);
+    else formSelection.tags.add(tag);
+    syncTagButtons();
+  }));
+
+  saveBtn.addEventListener('click', handleSave);
+  cancelEditBtn.addEventListener('click', () => { exitEditMode(); resetForm(); });
+
+  recordList.addEventListener('click', handleListClick);
+
+  statCards.forEach(btn => btn.addEventListener('click', () => {
+    const val = btn.dataset.filter;
+    state.filters.decision = val === '' ? null : val;
+    renderStats();
+    renderList();
+  }));
+
+  searchInput.addEventListener('input', () => {
+    state.filters.search = searchInput.value;
+    clearSearchBtn.hidden = !state.filters.search;
+    renderList();
+  });
+  clearSearchBtn.addEventListener('click', () => {
+    state.filters.search = '';
+    searchInput.value = '';
+    clearSearchBtn.hidden = true;
+    searchInput.focus();
+    renderList();
+  });
+
+  assetFilterButtons.forEach(btn => btn.addEventListener('click', () => {
+    state.filters.assetType = btn.dataset.value;
+    assetFilterButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    renderList();
+  }));
+
+  revisitToggleBtn.addEventListener('click', () => {
+    state.filters.revisitOnly = !state.filters.revisitOnly;
+    revisitToggleBtn.setAttribute('aria-pressed', String(state.filters.revisitOnly));
+    renderList();
+  });
+
+  resetFiltersBtn.addEventListener('click', () => {
+    state.filters = { decision: null, search: '', assetType: 'ALL', revisitOnly: false };
+    syncFilterControlsUI();
+    renderStats();
+    renderList();
+  });
+
+  exportBtn.addEventListener('click', handleExport);
+  importBtn.addEventListener('click', () => importFileInput.click());
+  importFileInput.addEventListener('change', handleImportFile);
+
+  mergeImportBtn.addEventListener('click', () => {
+    if (pendingImport) {
+      const count = pendingImport.validated.length;
+      state.records = mergeRecords(state.records, pendingImport.validated);
+      persist();
+      renderStats();
+      renderList();
+      showToast(count + '건을 병합했습니다.');
+    }
+    closeImportDialog();
+  });
+
+  replaceImportBtn.addEventListener('click', () => {
+    if (pendingImport) {
+      state.records = sortRecordsDesc(pendingImport.validated);
+      persist();
+      renderStats();
+      renderList();
+      showToast('데이터를 교체했습니다.');
+    }
+    closeImportDialog();
+  });
+
+  cancelImportBtn.addEventListener('click', () => closeImportDialog());
+
+  importDialog.addEventListener('close', () => {
+    pendingImport = null;
+    importFileInput.value = '';
+  });
+}
+
+function init() {
+  state.records = loadData();
+  reviewDateInput.value = todayStr();
+  wireEventListeners();
+  syncFilterControlsUI();
+  renderStats();
+  renderList();
+  companyNameInput.focus();
+}
+
+init();
+</script>
+</body>
+</html>
